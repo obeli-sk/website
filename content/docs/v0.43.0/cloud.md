@@ -161,6 +161,10 @@ credentials, and troubleshooting denied requests.
   `--env` and `--secret`, `--fill` (prompts), or `--fill-non-interactive` (reads same-named
   environment variables).
 - `pull` writes the running `app.toml`, the active deployment, and its source files to disk.
+  `--db [DIR]` also runs `db pull --output DIR` afterwards.
+- `db pull` restores the app's database from its replica with
+  [Litestream](https://litestream.io/install/) 0.5.18 or newer, into the directory `obelisk server
+  run` uses for the app, or `-o, --output DIR`. `-f, --force` overwrites an existing database.
 - `events` lists the app's recent lifecycle and VM events, newest first: completed and failed
   commands, app failures and restores, critical and recovered health checks, restarts of an
   unhealthy VM, and failed wake-ups. `-n, --limit` sets how many to show (1-50, default 5). Routine
