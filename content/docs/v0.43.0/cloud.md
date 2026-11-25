@@ -231,9 +231,10 @@ drafts it will discard. Apply fails while declared required values are missing; 
 sets but `app.toml` does not declare are reported.
 
 `status`, `stage`, and `push` read the app config from `-a, --app-config` or discover
-`./app.toml`. They never use another app's config: a file whose `app_name` differs from the app
-selected by `--app` or `OBELISK_APP_NAME` is an error when passed with `-a` or required (by `stage`
-and `push`), and is ignored when discovered by the other commands.
+`./app.toml`. `--app` and `OBELISK_APP_NAME` override the file's `app_name`: the config is used for
+the selected app with its `app_name` replaced, and the file is left unchanged. The file's `app_name`
+then only needs to be valid locally, so a local name such as `my_app` can be pushed with
+`--app my-app`.
 
 `cloud token new --name <NAME> --token-file <FILE>` saves the server-issued token to a new private
 file; it does not overwrite an existing file. `--scope <APP>` restricts the token to apps and
