@@ -12,10 +12,10 @@ against these changes. Apps older than 0.42 must first follow the
 
 ## Check the app name
 
-App names must be 4-25 characters of lowercase ASCII letters, digits, and interior hyphens. 0.42
-accepted 1-63 characters. Rename any app whose `app_name` (or `OBELISK_APP_NAME`) falls outside this
-range. Apps deployed with `obelisk cloud` must also fit the cloud rule: 4-20 characters, no double
-hyphens, and unique within the cloud environment. The app name selects the default SQLite directory,
+App names must be 4-25 characters of lowercase ASCII letters, digits, and interior hyphens or
+underscores. 0.42 accepted 1-63 characters. Rename any app whose `app_name` (or `OBELISK_APP_NAME`)
+falls outside this range. Apps deployed with `obelisk cloud` must also fit the cloud rule: 4-20
+characters, no underscores or double hyphens, and unique within the cloud environment. The app name selects the default SQLite directory,
 so a renamed app starts with a new database unless `server.toml` sets the database directory
 explicitly.
 

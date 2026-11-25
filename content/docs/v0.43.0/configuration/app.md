@@ -25,8 +25,13 @@ app_name = "my-app"
 Every `app.toml` must set `app_name`. `OBELISK_APP_NAME`, when also set, must match it. Without an
 `app.toml`, the server takes the name from `OBELISK_APP_NAME`. The name selects the default SQLite
 directory. It must be 4-25 characters long and consist of lowercase ASCII letters, digits, and
-interior hyphens (no leading or trailing hyphen). Cloud apps are stricter: their names are limited
-to 4-20 characters, must not contain double hyphens, and are unique within each cloud environment.
+interior hyphens or underscores (no leading or trailing hyphen or underscore). Cloud apps are
+stricter: their names are DNS labels of 4-20 characters, so no underscores or double hyphens, and
+are unique within each cloud environment.
+
+A template meant to be copied can use an underscore, e.g. `app_name = "demo_agent"`: it runs and
+verifies locally, while `obelisk cloud app push` refuses the name until the user picks their own,
+in `app.toml` or with `--app`.
 
 ## Public HTTP Servers
 
