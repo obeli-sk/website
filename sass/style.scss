@@ -1616,3 +1616,100 @@ article {
         }
     }
 }
+
+// Pricing
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 2rem;
+    margin: 1rem 0 3rem;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-elev);
+    border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    padding: 1.75rem;
+    border-radius: 12px;
+
+    &:last-child {
+        border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    h2 {
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .cta-button {
+        margin-top: auto;
+        text-align: center;
+    }
+}
+
+.plan-price {
+    margin: 0.5rem 0;
+    color: color-mix(in srgb, var(--text) 70%, transparent);
+
+    strong {
+        font-size: 2.25rem;
+        color: var(--text);
+    }
+}
+
+.plan-lead {
+    margin: 0 0 1.25rem;
+}
+
+.plan-allowances {
+    margin: 0 0 1.5rem;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0;
+        border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    }
+
+    dt {
+        color: color-mix(in srgb, var(--text) 70%, transparent);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.pricing-notes {
+    max-width: 800px;
+    margin: 0 auto;
+
+    dl div {
+        display: grid;
+        grid-template-columns: minmax(8rem, 12rem) 1fr;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    }
+
+    dt {
+        font-weight: 600;
+    }
+
+    dd {
+        margin: 0;
+        color: color-mix(in srgb, var(--text) 80%, transparent);
+    }
+}
+
+@media (max-width: 699px) {
+    .pricing-notes dl div {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+}
