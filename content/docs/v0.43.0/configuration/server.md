@@ -217,7 +217,7 @@ before an API call or webhook responds, an activity runs, or an external read re
 nobody waits for are synced after one second of inactivity. A power loss or OS crash can roll back
 only commits that were not revealed, although log lines, traces and metrics may already mention
 them. With `fsync = "commit"`, every commit fsyncs the WAL. `group` cannot be combined with a
-`synchronous` pragma: setting the pragma switches the default to `commit`.
+`synchronous` pragma: setting the pragma requires `fsync = "commit"`.
 
 ```toml
 database.sqlite.fsync = "commit"
