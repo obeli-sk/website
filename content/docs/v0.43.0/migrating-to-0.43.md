@@ -4,8 +4,8 @@ template = "docs.html"
 weight = 4
 +++
 
-This guide targets **Obelisk 0.43.0-rc.19**. It is based on the
-[published release notes](https://github.com/obeli-sk/obelisk/releases/tag/v0.43.0-rc.19) of every
+This guide targets **Obelisk 0.43.0-rc.21**. It is based on the
+[published release notes](https://github.com/obeli-sk/obelisk/releases/tag/v0.43.0-rc.21) of every
 0.43.0 release candidate. Audit every deployment, configuration file, script, and CI workflow
 against these changes. Apps older than 0.42 must first follow the
 {{ doc_link(title="0.42 migration guide", path="migrating-to-0.42.md", version="v0.42.0") }}.
@@ -191,6 +191,11 @@ keep `pattern` for wildcard hosts. The suffix is appended as a regex group, must
 and should end with `$` to allow exactly one endpoint; without it, any continuation of the prefix
 matches. An entry cannot mix the two forms. See
 {{ doc_link(title="URL prefix rules", path="configuration/deployment.md#url-prefix-rules") }}.
+
+Outbound requests may not set any `Obelisk-Int-*` header: the prefix is reserved for headers
+Obelisk sends to integration origins, such as `Obelisk-Int-Execution-Id`. Such a request is denied
+with an `outbound_http.denied` system event whose `rejected_by` is `reserved_header`. Rename custom
+headers that use the prefix.
 
 ## Name webhook HTTP servers explicitly
 
@@ -466,8 +471,9 @@ Scripts written against earlier 0.43 release candidates must be updated:
 - `--api-url` and `--apps-domain` are gone. A custom deployment sets `OBELISK_CLOUD_API_URL`,
   `OBELISK_CLOUD_APPS_DOMAIN` and `OBELISK_CLOUD_API_TOKEN` together; a token alone targets
   `https://cloud.obeli.sk/api`.
-- `cloud token new` requires `--token-file` and saves the server-issued token to that new private
-  file. Token names are unique per account until revoked; after a lost creation response, revoke the
+- `cloud token new` requires `-o` / `--output` (`--token-file` is accepted as an alias) and saves
+  the server-issued token to that private file; `--force` replaces an existing file. Without
+  `--expires-at` the new token inherits the expiry of the token that created it. Token names are unique per account until revoked; after a lost creation response, revoke the
   inaccessible token before creating a replacement.
 - `cloud app env set` and `secrets set` accept names starting with `OBELISK_`.
 - Cloud app names are limited to 4-20 characters without double hyphens and are unique within each
@@ -480,9 +486,9 @@ Scripts written against earlier 0.43 release candidates must be updated:
 - `cloud app get` and `cloud app endpoint` are removed. `cloud app status` shows the app and the
   endpoints it serves: the API, Web UI and `internal` webhooks, plus `external` webhooks when
   `app.toml` lists them in `public_http_servers`. With `--json`, they are under `.app.endpoints`.
-- Cloud app commands refuse an app config naming a different app than `--app` or `OBELISK_APP_NAME`
-  when it is passed with `-a` or required by `stage` and `push`. `stage` and `push` discover
-  `./app.toml` like `apply`, and `status` accepts `-a`.
+- `--app` and `OBELISK_APP_NAME` override the `app_name` of the app config in cloud app commands;
+  the file is not modified. `stage` and `push` discover `./app.toml` like `apply`, and `status`
+  accepts `-a`.
 
 ## Retention and system events
 
