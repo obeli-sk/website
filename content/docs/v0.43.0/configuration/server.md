@@ -211,14 +211,16 @@ Customize PRAGMA statements. Defaults are in
 database.sqlite.pragma = { "cache_size" = "10000", "synchronous" = "FULL" }
 ```
 
-By default every commit fsyncs the WAL (`fsync = "commit"`). With `fsync = "group"`, commits run
-with `synchronous = NORMAL` and a single fsync of the WAL covers all commits made before it. It runs
-before a commit is revealed outside of the server: before an API call or webhook responds, an
-activity runs, or an external read returns. Writes nobody waits for are synced after one second of
-inactivity. `group` cannot be combined with a `synchronous` pragma.
+By default (`fsync = "group"`), commits run with `synchronous = NORMAL` and a single fsync of the
+WAL covers all commits made before it. It runs before a commit is revealed outside of the server:
+before an API call or webhook responds, an activity runs, or an external read returns. Writes
+nobody waits for are synced after one second of inactivity. A power loss or OS crash can roll back
+only commits that were not revealed, although log lines, traces and metrics may already mention
+them. With `fsync = "commit"`, every commit fsyncs the WAL. `group` cannot be combined with a
+`synchronous` pragma: setting the pragma switches the default to `commit`.
 
 ```toml
-database.sqlite.fsync = "group"
+database.sqlite.fsync = "commit"
 ```
 
 `database.sqlite.litestream.socket` replicates synchronously: every fsync is followed by a sync
