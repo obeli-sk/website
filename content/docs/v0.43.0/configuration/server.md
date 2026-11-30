@@ -337,12 +337,15 @@ The `[v8]` table and the choice between the `boa-wasm` and `v8` runtimes are des
 ```toml
 [webhooks]
 request_timeout.seconds = 30   # Deadline for a webhook handler to return its HTTP response.
-max_stream_duration.minutes = 10   # Streaming responses end cleanly after this duration.
+max_stream_duration.minutes = 10   # Streaming responses are cut off after this duration.
 ```
 
 The deadline applies to all webhook handlers, and only covers the time until the response headers
 are returned. It does not limit a streaming response body after that; `max_stream_duration` does,
-including for silent streams.
+including for silent streams. A response still streaming when the duration expires is truncated, so
+its connection is aborted: HTTP/1.1 clients see a body shorter than its `Content-Length` or without
+the final chunk, HTTP/2 clients see a stream reset. A handler that wants a clean end must finish
+its stream before the limit.
 
 ## Outbound HTTP Connection Pool
 
