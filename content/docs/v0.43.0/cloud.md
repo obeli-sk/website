@@ -4,9 +4,8 @@ template = "docs.html"
 weight = 2
 +++
 
-Obelisk Cloud hosts each app on its own VM. You manage apps at
-[cloud.obeli.sk](https://cloud.obeli.sk) or with `obelisk cloud`, and a deployed app is served at
-`myapp.obelisk.works`.
+Obelisk Cloud hosts each app on its own VM. You manage apps with `obelisk cloud`, and a deployed
+app is served at `myapp.obelisk.works`.
 
 ## Deploying an app
 
@@ -45,7 +44,7 @@ The bare hostname answers 404 unless the applied `app.toml` lists `external` in
 print the endpoints the app serves.
 
 Opening the Web UI or internal host in a browser signs in through
-[cloud.obeli.sk](https://cloud.obeli.sk). Other clients send an API token to the API host or the
+the Obelisk Cloud dashboard with GitHub. Other clients send an API token to the API host or the
 internal host; the Web UI host accepts only the browser session.
 
 ## Logging in
@@ -55,8 +54,8 @@ or you pass `--no-browser`. After you approve the login, the page displays a cod
 terminal to save an account-wide token valid for 90 days. Only paste such a code into a terminal you
 started yourself, and approve a login only if you just ran the command.
 
-CI and agents have no terminal to log in from. Create a token at
-[cloud.obeli.sk](https://cloud.obeli.sk), restricted to the apps it needs, and set
+CI and agents have no terminal to log in from. Create a token with
+`obelisk cloud token new`, restricted to the apps it needs with `--scope`, and set
 `OBELISK_CLOUD_API_TOKEN`.
 
 - `obelisk cloud auth status` shows the saved accounts and whether their tokens still work. An
@@ -69,7 +68,7 @@ CI and agents have no terminal to log in from. Create a token at
 - `obelisk cloud auth logout [ACCOUNT]` revokes the token and forgets the login.
 
 To add another account, switch accounts on GitHub, sign out of
-[cloud.obeli.sk](https://cloud.obeli.sk), then run `obelisk cloud auth login` again. Otherwise
+the Obelisk Cloud dashboard, then run `obelisk cloud auth login` again. Otherwise
 GitHub signs you back in as the same user.
 
 Logins are saved unencrypted in `cloud-credentials.toml` in the Obelisk configuration directory,
