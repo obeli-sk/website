@@ -242,7 +242,8 @@ file; it does not overwrite an existing file. `--scope <APP>` restricts the toke
 creation response is lost, revoke the inaccessible token before creating a replacement with the same
 name.
 
-Cloud commands print concise human-readable results to stderr; `--json` prints machine-readable
-output and `--verbose` adds metadata, diagnostics, and each HTTP request with its response status,
-prefixed with the time since the previous step (push steps included). Run `obelisk cloud --help` and
+Cloud commands print concise human-readable results to stderr; `--json` prints the control-plane
+response as received, which is unstable and may change independently of the CLI version.
+`--verbose` adds metadata, diagnostics, and each HTTP request with its response status, prefixed with
+the time since the previous step (push steps included). Run `obelisk cloud --help` and
 `obelisk cloud app --help` for all options.

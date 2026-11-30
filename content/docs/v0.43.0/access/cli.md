@@ -72,6 +72,9 @@ Submission resubmits stored content under its existing deployment ID unless `--d
 given. `--description` sets the description of new and resubmitted deployments; omitting it keeps
 the current one and `--description ""` clears it.
 
+`--json` output is not covered by compatibility guarantees before 1.0: field names and shapes may
+change between releases.
+
 ## Cloud commands
 
 `obelisk cloud` manages apps hosted on {{ doc_link(title="Obelisk Cloud", path="cloud.md") }}, which
