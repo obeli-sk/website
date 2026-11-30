@@ -58,7 +58,9 @@ Workflows support all three locking strategies:
   execution is replayed against the current workflow component. If replay succeeds, Obelisk upgrades
   the execution and associates it with the current deployment. If replay detects nondeterminism, the
   execution stays on its previous component version and is not repeatedly retried against the
-  incompatible digest. The upgrade outcome is recorded in the execution history.
+  incompatible digest. The upgrade outcome is recorded in the execution history. Such executions
+  are listed by `obelisk execution list --upgrade-failed` and counted on the active deployment in
+  the Web UI.
 - `by_ffqns` selects executions by the FFQNs exported by the component, without automatically
   upgrading their component assignment.
 - `by_component_digest` selects only executions assigned to the exact component version (by `sha256`

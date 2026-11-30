@@ -223,23 +223,26 @@ Lists executions with support for filtering and pagination.
 
 **Query Parameters:**
 
-| Parameter             | Type    | Description                                                        | Default        |
-| :-------------------- | :------ | :----------------------------------------------------------------- | :------------- |
-| `ffqn_prefix`         | String  | Filter by Function Fully Qualified Name or its prefix.             | `None`         |
-| `package`             | String  | Exact package scope, for example `ns:pkg`.                         | `None`         |
-| `interface`           | String  | Exact interface scope, for example `ns:pkg/ifc`.                   | `None`         |
-| `function`            | String  | Exact Function Fully Qualified Name, for example `ns:pkg/ifc.fn`.  | `None`         |
-| `state`               | String  | Match any of the given states. Repeat the parameter for several.   | `None`         |
-| `show_derived`        | Boolean | If `true`, includes child executions.                              | `false`        |
-| `hide_finished`       | Boolean | Show only unfinished executions.                                   | `false`        |
-| `execution_id_prefix` | String  | Filter by Execution ID or its prefix.                              | `None`         |
-| `component_digest`    | String  | Filter by component digest (see `digest` in `GET /v1/components`). | `None`         |
-| `deployment_id`       | String  | Filter by deployment ID.                                           | `None`         |
-| `order`               | String  | Sort order: `created_at` or `execution_id`.                        | `created_at`   |
-| `cursor`              | String  | Opaque `cursor` of a listed execution, from the same `order`.      | `None`         |
-| `length`              | Integer | Number of items to return.                                         | System Default |
-| `direction`           | String  | `older` or `newer`.                                                | `older`        |
-| `including_cursor`    | Boolean | Include the cursor item in the result.                             | `false`        |
+| Parameter                | Type    | Description                                                               | Default        |
+| :----------------------- | :------ | :------------------------------------------------------------------------ | :------------- |
+| `ffqn_prefix`            | String  | Filter by Function Fully Qualified Name or its prefix.                    | `None`         |
+| `package`                | String  | Exact package scope, for example `ns:pkg`.                                | `None`         |
+| `interface`              | String  | Exact interface scope, for example `ns:pkg/ifc`.                          | `None`         |
+| `function`               | String  | Exact Function Fully Qualified Name, for example `ns:pkg/ifc.fn`.         | `None`         |
+| `state`                  | String  | Match any of the given states. Repeat the parameter for several.          | `None`         |
+| `show_derived`           | Boolean | If `true`, includes child executions.                                     | `false`        |
+| `hide_finished`          | Boolean | Show only unfinished executions.                                          | `false`        |
+| `exclude_component_type` | String  | Hide executions of the given component type. Repeat for several.          | `None`         |
+| `outdated`               | Boolean | Unfinished executions whose component is not in the active deployment.    | `false`        |
+| `upgrade_failed`         | Boolean | Unfinished executions whose auto-upgrade to the active deployment failed. | `false`        |
+| `execution_id_prefix`    | String  | Filter by Execution ID or its prefix.                                     | `None`         |
+| `component_digest`       | String  | Filter by component digest (see `digest` in `GET /v1/components`).        | `None`         |
+| `deployment_id`          | String  | Filter by deployment ID.                                                  | `None`         |
+| `order`                  | String  | Sort order: `created_at` or `execution_id`.                               | `created_at`   |
+| `cursor`                 | String  | Opaque `cursor` of a listed execution, from the same `order`.             | `None`         |
+| `length`                 | Integer | Number of items to return.                                                | System Default |
+| `direction`              | String  | `older` or `newer`.                                                       | `older`        |
+| `including_cursor`       | Boolean | Include the cursor item in the result.                                    | `false`        |
 
 Each listed execution carries its `cursor`. Executions sharing a timestamp are not dropped or
 repeated at page boundaries. Bare timestamp and execution ID cursors are still accepted.
@@ -247,6 +250,15 @@ repeated at page boundaries. Bare timestamp and execution ID cursors are still a
 `state` accepts `locked`, `pending`, `scheduled`, `blocked`, `paused`, `cancelling`, `finished`,
 `finished_ok`, `finished_error`, and `finished_execution_failure`, e.g.
 `?state=pending&state=blocked`.
+
+`exclude_component_type` accepts `activity`, `activity_stub`, `workflow`, `webhook_endpoint`, and
+`cron`, e.g. `?exclude_component_type=webhook_endpoint` hides webhook executions.
+
+`outdated` and `upgrade_failed` compare component digests with the active deployment, so an
+execution of a component that did not change between deployments is not outdated. An outdated
+workflow with the `auto` locking strategy is upgraded when it next runs; `upgrade_failed` lists
+those whose replay against the active deployment detected nondeterminism. Both match nothing
+while no deployment is active.
 
 #### Example request
 
@@ -1072,6 +1084,10 @@ Lists deployment states, most recently updated first (by `updated_at`, then depl
 | `include_deployment_toml`   | Boolean | Include each deployment's TOML                  | `false`        |
 | `include_execution_counts`  | Boolean | Include execution state counts                  | `true`         |
 
+The active deployment also reports `outdated` and `upgrade_failed`: the number of executions the
+`outdated` and `upgrade_failed` filters of `GET /v1/executions` return. Other deployments report
+`0`. Both respect `include_derived`.
+
 #### Example request
 
 ```sh
@@ -1097,6 +1113,8 @@ curl -H "$OBELISK_API_AUTH" "127.1:5005/v1/deployments" -H accept:application/js
     "finished_ok": 6,
     "finished_error": 0,
     "finished_execution_failure": 0,
+    "outdated": 0,
+    "upgrade_failed": 0,
     "component_summary": null,
     "deployment_toml": null
   }

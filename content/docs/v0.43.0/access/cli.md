@@ -392,6 +392,12 @@ Options:
   `--show-derived` to find all child executions)
 - `--show-derived` - Include child (derived) executions spawned by workflows
 - `--hide-finished` - Hide finished executions
+- `--exclude-component-type <COMPONENT_TYPE>` - Hide executions of a component type: `activity`,
+  `activity_stub`, `workflow`, `webhook_endpoint` or `cron`. Repeat for several types.
+- `--outdated` - Show only unfinished executions whose component is not part of the active
+  deployment, for example workflows still waiting for an auto-upgrade after a redeploy
+- `--upgrade-failed` - Show only unfinished executions whose auto-upgrade to the active deployment
+  failed
 - `--limit <LIMIT>` - Number of executions to return (default: `20`)
 - `-j, --json` - Output as JSON instead of human-readable text
 
@@ -399,6 +405,8 @@ Options:
 
 ```sh
 obelisk execution list -e E_01KPFKGAGSH91DRVBJZ3AK0T8A --show-derived
+obelisk execution list --exclude-component-type webhook_endpoint
+obelisk execution list --upgrade-failed
 ```
 
 ```
