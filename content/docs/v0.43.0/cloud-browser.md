@@ -27,7 +27,7 @@ type = "browser"
 env = "BROWSER_URL"
 max_sessions = 1          # Concurrent sessions, default 1.
 session_memory.mib = 128  # Memory limit per session, default 128 MiB, at least 128 MiB.
-max_ttl.minutes = 30      # Upper bound for a session's TTL, 1 minute to 24 hours.
+max_ttl.minutes = 30      # Upper bound for a session's TTL, default 30 minutes, 1 minute to 24 hours.
 # user_agent = "..."      # Optional, see below.
 
 # What the browser may load.
