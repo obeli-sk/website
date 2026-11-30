@@ -236,9 +236,11 @@ the selected app with its `app_name` replaced, and the file is left unchanged. T
 then only needs to be valid locally, so a local name such as `my_app` can be pushed with
 `--app my-app`.
 
-`cloud token new --name <NAME> --token-file <FILE>` saves the server-issued token to a new private
-file; it does not overwrite an existing file. `--scope <APP>` restricts the token to apps and
-`--expires-at` sets an RFC 3339 expiry. Token names are unique per account until revoked. If the
+`cloud token new --name <NAME> -o <FILE>` saves the server-issued token to a private file; it
+does not overwrite an existing file unless `--force` is given. `--scope <APP>` restricts the token
+to apps. The new token expires with the token that created it unless `--expires-at` sets an
+RFC 3339 expiry, which cannot exceed it. `cloud token list` hides revoked tokens unless
+`--show-revoked` is given. Token names are unique per account until revoked. If the
 creation response is lost, revoke the inaccessible token before creating a replacement with the same
 name.
 
