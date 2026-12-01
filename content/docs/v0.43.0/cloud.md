@@ -152,9 +152,9 @@ credentials, and troubleshooting denied requests.
 ### Email
 
 The `email` integration sends email to the app owner, for notifications and reports. It speaks
-[Postmark's](https://postmarkapp.com/developer/api/email-api) `POST /email` API, so any Postmark
-client works once its base URL is the bound env var; the `X-Postmark-Server-Token` header can hold
-any placeholder value.
+[Resend's](https://resend.com/docs/api-reference/emails/send-email) `POST /emails` API, so any
+Resend client works once its base URL is the bound env var; the API key can be any placeholder
+value.
 
 ```toml
 [cloud.integrations]
@@ -166,25 +166,31 @@ EMAIL_URL = {}
 [[outbound_http.allowed_host]]
 url_prefix = "${EMAIL_URL}"
 methods = ["POST"]
-url_regex_suffix = "/email$"
+url_regex_suffix = "/emails$"
 ```
 
 ```js
-await fetch(`${process.env.EMAIL_URL}/email`, {
+await fetch(`${process.env.EMAIL_URL}/emails`, {
   method: "POST",
-  headers: { "Content-Type": "application/json", "X-Postmark-Server-Token": "unused" },
-  body: JSON.stringify({ Subject: "Nightly report", TextBody: "All checks passed." }),
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ subject: "Nightly report", text: "All checks passed." }),
 });
 ```
 
 The cloud fixes both addresses: mail comes from `<app_name>@obelisk.works` and goes to the email
-of the account that owns the app. `From` and `To` may be omitted, or set to those same addresses
-with any display name; other addresses, `Cc`, `Bcc`, templates and batch sending are refused with a
-Postmark-style `422`. `Subject`, `HtmlBody`, `TextBody`, `ReplyTo`, `Attachments`, and `Headers`
-are accepted, up to 10 MiB per request. Only custom `X-` headers and `In-Reply-To`, `References`,
-and `Auto-Submitted` are kept. Each message carries an `X-Obelisk-Execution-Id` header naming the
-execution that sent it. Open and link tracking are off. A recipient that bounced or marked a
-message as spam is suppressed, and further sends to it fail with Postmark's `406` error.
+of the account that owns the app. `from` and `to` may be omitted, or set to those same addresses
+with any display name; other addresses, `cc`, `bcc`, templates, `scheduled_at`, batch sending and
+attachments by `path` are refused with a `422`. `subject` is required; `html`, `text`,
+`reply_to`, `attachments` and `headers` are accepted, up to 10 MiB per request. Only custom `X-`
+headers and `In-Reply-To`, `References`, and `Auto-Submitted` are kept, and `tags` are replaced
+with the app's. Each message carries an `X-Obelisk-Execution-Id` header naming the execution
+that sent it.
+
+Retrying is safe: within 24 hours, the same message from the same execution returns the original
+response instead of sending again, so an activity retried after a lost response does not
+duplicate the email. To send an identical message twice from one execution, give each request a
+different `Idempotency-Key` header. A `409` means the first attempt is still in progress; retry
+later. Every app on the cloud shares Resend's request rate, so a `429` carries `retry-after`.
 
 ## Commands
 
