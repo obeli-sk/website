@@ -4,7 +4,7 @@
 
 {% block meta_description %}
 <meta name="description"
-    content="Obelisk Cloud plans: Hobby at $10 per month for up to 10 apps, Pro at $35 per month for up to 25 apps. Each app runs on its own VM and suspends when idle." />
+    content="Obelisk Cloud plans: Free for two apps, Hobby at $10 per month for up to 8 apps, Pro at $30 per month for up to 21 apps. Each app runs on its own VM and suspends when idle." />
 {% endblock meta_description %}
 
 {% block content %}
@@ -21,7 +21,7 @@
         {% for plan in plans %}
         <section class="plan-card">
             <h2>{{ plan.name }}</h2>
-            <p class="plan-price"><strong>${{ plan.price }}</strong> per month</p>
+            <p class="plan-price"><strong>${{ plan.price }}</strong>{% if plan.price > 0 %} per month{% endif %}</p>
             <p class="plan-lead">{{ plan.lead }}</p>
             <dl class="plan-allowances">
                 {% for row in rows %}
@@ -35,6 +35,9 @@
         </section>
         {% endfor %}
     </div>
+
+    <p class="pricing-enterprise">Need more apps, larger VMs or custom terms? Enterprise plans are priced
+        per customer.</p>
 
     <section class="pricing-notes">
         <h2>What the allowances mean</h2>
@@ -55,9 +58,17 @@
                 <summary>What happens when an allowance runs out?</summary>
                 <div class="faq-answer">
                     <p>You get a warning as an allowance gets close to its limit. When one is used up, the account is
-                        held: its apps stop and cannot be started until the next month begins or you change plans.
-                        There are no overage charges. Databases of held apps can still be downloaded with
+                        held: its apps stop and cannot be started until the next month begins or you upgrade. On Free,
+                        apps stay stopped until you start them again in the next month. There are no overage
+                        charges. Databases of held apps can still be downloaded with
                         <code>obelisk cloud app db pull</code>.</p>
+                </div>
+            </details>
+            <details class="faq-item">
+                <summary>How do plan changes work?</summary>
+                <div class="faq-answer">
+                    <p>An upgrade takes effect once the payment for the rest of the month goes through. A downgrade
+                        takes effect when the next month begins.</p>
                 </div>
             </details>
             <details class="faq-item">

@@ -1620,9 +1620,15 @@ article {
 // Pricing
 .plan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 2rem;
-    margin: 1rem 0 3rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.pricing-enterprise {
+    text-align: center;
+    margin: 0 0 3rem;
+    color: color-mix(in srgb, var(--text) 70%, transparent);
 }
 
 .plan-card {
