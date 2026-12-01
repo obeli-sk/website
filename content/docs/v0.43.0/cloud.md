@@ -186,11 +186,14 @@ headers and `In-Reply-To`, `References`, and `Auto-Submitted` are kept, and `tag
 with the app's. Each message carries an `X-Obelisk-Execution-Id` header naming the execution
 that sent it.
 
-Retrying is safe: within 24 hours, the same message from the same execution returns the original
-response instead of sending again, so an activity retried after a lost response does not
-duplicate the email. To send an identical message twice from one execution, give each request a
-different `Idempotency-Key` header. A `409` means the first attempt is still in progress; retry
-later. Every app on the cloud shares Resend's request rate, so a `429` carries `retry-after`.
+Retrying is safe: for 24 hours, a send from the same execution to the same recipients returns the
+original response instead of sending again, even if the body changed, so an activity retried
+after a lost response does not duplicate the email. A retry with a changed body gets a `409`
+`invalid_idempotent_request`; `concurrent_idempotent_requests` means the first attempt is still
+in progress, so retry later. To send several messages to the same recipients from one execution,
+give each its own `Idempotency-Key` header. A key also names the send across executions, so a
+webhook can pass its caller's delivery ID to ignore redelivered events. Keys are private to the
+app. Every app on the cloud shares Resend's request rate, so a `429` carries `retry-after`.
 
 ## Commands
 
