@@ -135,7 +135,7 @@ unsafe methods as well.
 ## Integrations
 
 {{ doc_link(title="`[cloud.integrations]`", path="configuration/app.md#cloud-integrations") }} gives
-an app access to LLM, GitHub, and headless browser services the cloud provides, without storing
+an app access to LLM, GitHub, email, and headless browser services the cloud provides, without storing
 credentials in the app.
 
 Obelisk identifies the calling execution to these services with the `Obelisk-Int-Execution-Id`
@@ -148,6 +148,43 @@ The `browser` integration runs a headless browser on the app's VM, which activit
 drive with Playwright-style steps. See
 {{ doc_link(title="Cloud Browser", path="cloud-browser.md") }} for setup, the session API,
 credentials, and troubleshooting denied requests.
+
+### Email
+
+The `email` integration sends email to the app owner, for notifications and reports. It speaks
+[Postmark's](https://postmarkapp.com/developer/api/email-api) `POST /email` API, so any Postmark
+client works once its base URL is the bound env var; the `X-Postmark-Server-Token` header can hold
+any placeholder value.
+
+```toml
+[cloud.integrations]
+email = { type = "email", env = "EMAIL_URL" }
+
+[public_env]
+EMAIL_URL = {}
+
+[[outbound_http.allowed_host]]
+url_prefix = "${EMAIL_URL}"
+methods = ["POST"]
+url_regex_suffix = "/email$"
+```
+
+```js
+await fetch(`${process.env.EMAIL_URL}/email`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "X-Postmark-Server-Token": "unused" },
+  body: JSON.stringify({ Subject: "Nightly report", TextBody: "All checks passed." }),
+});
+```
+
+The cloud fixes both addresses: mail comes from `<app_name>@obelisk.works` and goes to the email
+of the account that owns the app. `From` and `To` may be omitted, or set to those same addresses
+with any display name; other addresses, `Cc`, `Bcc`, templates and batch sending are refused with a
+Postmark-style `422`. `Subject`, `HtmlBody`, `TextBody`, `ReplyTo`, `Attachments`, and `Headers`
+are accepted, up to 10 MiB per request. Only custom `X-` headers and `In-Reply-To`, `References`,
+and `Auto-Submitted` are kept. Each message carries an `X-Obelisk-Execution-Id` header naming the
+execution that sent it. Open and link tracking are off. A recipient that bounced or marked a
+message as spam is suppressed, and further sends to it fail with Postmark's `406` error.
 
 ## Commands
 
@@ -215,7 +252,8 @@ events, newest first: allowance warnings, used-up allowances, and holds applied 
 Select an app with `--app` after the subcommand (`cloud app status --app NAME`), `OBELISK_APP_NAME`,
 or `app_name` in `./app.toml`. Cloud app names are 4-20 lowercase ASCII letters, digits, and single
 interior hyphens (no `--`), and are unique within each cloud environment. Names starting with
-`system-` or `integrations-` are reserved. Env vars bound by
+`system-` or `integrations-` are reserved, as are names with a conventional email meaning, such as
+`postmaster`, `abuse`, `support`, `noreply`, and `no-reply`. Env vars bound by
 {{ doc_link(title="`[cloud.integrations]`", path="configuration/app.md#cloud-integrations") }} are
 supplied by the cloud, so `push` and `apply` never ask for them.
 
