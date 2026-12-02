@@ -16,6 +16,7 @@ class_a = "20,000"
 class_b = "20,000"
 stored = "1 GiB"
 transfer = "5 GiB"
+emails = "25"
 
 [[extra.plans]]
 name = "Hobby"
@@ -27,10 +28,11 @@ disk = "1 GB"
 memory = "200 GB·h"
 vcpu = "750 vCPU·h"
 llm = "$2.00"
-class_a = "300,000"
+class_a = "250,000"
 class_b = "300,000"
 stored = "5 GiB"
 transfer = "20 GiB"
+emails = "250"
 
 [[extra.plans]]
 name = "Pro"
@@ -42,10 +44,11 @@ disk = "2 GB"
 memory = "800 GB·h"
 vcpu = "3,000 vCPU·h"
 llm = "$2.00"
-class_a = "1,000,000"
+class_a = "800,000"
 class_b = "600,000"
 stored = "10 GiB"
 transfer = "60 GiB"
+emails = "1,000"
 
 [[extra.allowances]]
 key = "apps"
@@ -96,4 +99,8 @@ note = "Database replicas kept in object storage."
 key = "transfer"
 label = "Transfer"
 note = "Bytes the apps send: responses, replication and outbound requests."
+[[extra.allowances]]
+key = "emails"
+label = "Emails"
+note = "Emails the apps send to the account owner. Daily caps: 10 on Free, 50 on Hobby, 200 on Pro. When used up, sends fail and apps keep running."
 +++
