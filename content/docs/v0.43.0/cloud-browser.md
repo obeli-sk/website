@@ -130,26 +130,28 @@ always identify Lightpanda.
 
 The browser service answers at `BROWSER_URL`:
 
-| Route                                                      | Purpose                                                                    |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `GET /v1/sessions`                                         | Open sessions, oldest first, with the execution that started each one      |
-| `POST /v1/sessions` `{"ttl_s"?, "user_agent"?, "target"?}` | Starts a session; returns 201 with `{"id", "expires_at"}`                  |
-| `POST /v1/sessions/{id}/steps` `{"steps": [...]}`          | Runs up to 100 steps in order, stopping at the first error                 |
-| `GET /v1/sessions/{id}`                                    | Expiry, current URL and title, or `"busy": true` while a batch runs        |
-| `GET /v1/sessions/{id}/log?after={seq}`                    | What the session did, see [Session log](#session-log)                      |
-| `DELETE /v1/sessions/{id}`                                 | Ends the session and frees its slot                                        |
+| Route                                                      | Purpose                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /v1/sessions`                                         | Open sessions, oldest first, with the execution that started each one |
+| `POST /v1/sessions` `{"ttl_s"?, "user_agent"?, "target"?}` | Starts a session; returns 201 with `{"id", "expires_at"}`             |
+| `POST /v1/sessions/{id}/steps` `{"steps": [...]}`          | Runs up to 100 steps in order, stopping at the first error            |
+| `GET /v1/sessions/{id}`                                    | Expiry, current URL and title, or `"busy": true` while a batch runs   |
+| `GET /v1/sessions/{id}/log?after={seq}`                    | What the session did, see [Session log](#session-log)                 |
+| `DELETE /v1/sessions/{id}`                                 | Ends the session and frees its slot                                   |
 
 Obelisk adds the calling execution's ID to every request to `BROWSER_URL` in the
 `Obelisk-Int-Execution-Id` header, and the service answers 400 without it. Only WASM and JavaScript
 activities and webhook endpoints can therefore use the browser; native `activity_exec` processes
 cannot. Components cannot set the header themselves.
 
-`GET /v1/sessions` answers `{"sessions": [{"id", "execution_id", "target", "created_at",
-"expires_at"}]}`, where `execution_id` is the execution that started the session. Use it to find and
-end sessions that a failed execution left open instead of waiting for their TTL.
+`GET /v1/sessions` answers
+`{"sessions": [{"id", "execution_id", "target", "created_at", "expires_at"}]}`, where `execution_id`
+is the execution that started the session. Use it to find and end sessions that a failed execution
+left open instead of waiting for their TTL.
 
-`ttl_s` defaults to 5 minutes, or `max_ttl` when that is shorter, and cannot exceed `max_ttl`. `target: "debug"` opens a
-[debug session](#debug-sessions). Starting a session answers 429 when `max_sessions` are open.
+`ttl_s` defaults to 5 minutes, or `max_ttl` when that is shorter, and cannot exceed `max_ttl`.
+`target: "debug"` opens a [debug session](#debug-sessions). Starting a session answers 429 when
+`max_sessions` are open.
 
 Session IDs are unguessable, and any component of the app can use any of its sessions, so a workflow
 can open a session in one activity and drive it from the next. A session lives outside the execution
@@ -377,3 +379,50 @@ components the server's URL, which on a local run is your own listener. Then sta
   Starting a session answers 400 when no entry exists for its target.
 - The `debug` server is never reachable from outside the VM, but components with an outbound HTTP
   entry for it can call it.
+
+## Running locally
+
+[obelisknet-local](https://github.com/obeli-sk/obelisknet-local) runs the cloud's browser service
+next to a local `obelisk server run`, so an app that uses the integration runs unchanged. It is the
+same service with the same Lightpanda release, so steps, request interception, session logs, and
+denial system events behave as in the cloud. It runs on x86_64 Linux and installs with Nix:
+
+```sh
+export OBELISK_API_TOKEN=$(obelisk generate token)   # The same value for the server and the CLI.
+export BROWSER_URL=http://127.0.0.1:9195
+nix run github:obeli-sk/obelisknet-local -- browser --app app.toml
+```
+
+It serves the app's `browser` integration on `http://127.0.0.1:9195` and reports refusals as system
+events through the API at `http://127.0.0.1:5005`, using `OBELISK_API_TOKEN`. It re-reads `app.toml`
+when it changes, which ends open sessions, as the cloud's restart does.
+
+In the same shell environment, start Obelisk with a `server.toml` that adds the execution ID header
+to requests to the service and, for debug sessions, serves the `debug` server on the cloud's
+address:
+
+```toml
+[integrations]
+origins = ["http://127.0.0.1:9195"]
+
+[http_server.debug]
+listening_addr = "127.0.0.1:9092"
+```
+
+```sh
+obelisk server run --server-config server.toml --app-config app.toml --deployment deployment.toml
+```
+
+The service listens on the same address as in the cloud, so `BROWSER_URL` and the `outbound_http`
+entries for it need no changes. Locally the browser has fewer safeguards:
+
+- Lightpanda runs as your user, without the sandbox, egress proxy, or firewall. Only request
+  interception enforces `allowed_host`, and nothing stops a page that bypasses it from reaching
+  loopback or private addresses.
+- Session memory is checked by resident size instead of a cgroup limit, and sessions are not fitted
+  into `cloud.memory`.
+
+The [demo-browser](https://github.com/obeli-sk/demo-browser) app is a complete example: workflows
+that drive a task-list page served by its own webhook on the `debug` server, with `just serve` for
+Obelisk and the browser service together, a supervisor that closes the session, and recipes that
+step through a session and read its log.
