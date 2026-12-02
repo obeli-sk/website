@@ -352,14 +352,14 @@ the log does not affect the session, so it is safe while a workflow drives the s
 
 A debug session browses the app's own webhooks, for example so that an agent can test a UI it built,
 without giving the browser credentials. It needs the `debug` server, which listens only on the VM's
-loopback at `http://127.0.0.1:9092` with no authentication, and starts only when `app.toml` lists
-it:
+loopback with no authentication, and starts only when `app.toml` lists it. Entries for it name the
+server through a `public_env` variable of source `http-server-url`, never by address:
 
 ```toml
 public_http_servers = ["debug"]
 
 [[cloud.integrations.browser.allowed_host]]
-url_prefix = "http://127.0.0.1:9092/ui/"
+url_prefix = "${DEBUG_BASE_URL}/ui/"
 methods = ["GET", "POST"]
 
 [public_env]
@@ -367,15 +367,16 @@ DEBUG_BASE_URL = { type = "internal", source = "http-server-url", http_server = 
 ```
 
 Bind the webhooks to test to it with `http_server = "debug"` in `deployment.toml`; a webhook that
-also serves on `internal` needs a second entry with the same component. `DEBUG_BASE_URL` gives
-components the server's URL, which on a local run is your own listener. Then start the session with
-`{"target": "debug"}`.
+also serves on `internal` needs a second entry with the same component. `DEBUG_BASE_URL` also gives
+components the server's URL, for example the page a workflow passes to `goto`; on a local run it is
+your own listener. Then start the session with `{"target": "debug"}`.
 
 - A debug session can load only the `debug` server, and only what its `allowed_host` entries allow.
   Pages served there cannot load CDN assets, so a debug UI must serve its own.
 - A normal session never reaches the `debug` server, even with an entry for it, because a
   third-party page in the same session could call the unauthenticated server.
-- An entry for `127.0.0.1:9092` or `localhost:9092` requires `debug` in `public_http_servers`.
+- An entry with `${DEBUG_BASE_URL}` requires `debug` in `public_http_servers`. An entry that spells
+  out the debug server's address is refused, because the address is the host's choice.
   Starting a session answers 400 when no entry exists for its target.
 - The `debug` server is never reachable from outside the VM, but components with an outbound HTTP
   entry for it can call it.
@@ -398,8 +399,9 @@ events through the API at `http://127.0.0.1:5005`, using `OBELISK_API_TOKEN`. It
 when it changes, which ends open sessions, as the cloud's restart does.
 
 In the same shell environment, start Obelisk with a `server.toml` that adds the execution ID header
-to requests to the service and, for debug sessions, serves the `debug` server on the cloud's
-address:
+to requests to the service and, for debug sessions, serves the `debug` server. obelisknet-local
+reads the same file (`--server-config`, `server.toml` by default) for the `debug` server's address,
+and without one it refuses debug sessions:
 
 ```toml
 [integrations]
