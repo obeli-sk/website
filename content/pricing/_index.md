@@ -98,7 +98,7 @@ note = "Database replicas kept in object storage."
 [[extra.allowances]]
 key = "transfer"
 label = "Transfer"
-note = "Bytes the apps send: responses, replication and outbound requests."
+note = "Responses and outbound requests, counted at North America and Europe prices: bytes through Asia Pacific, Oceania or South America count twice, through Africa or India six times. Replication is free."
 [[extra.allowances]]
 key = "emails"
 label = "Emails"
