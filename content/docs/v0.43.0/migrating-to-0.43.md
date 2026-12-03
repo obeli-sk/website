@@ -58,8 +58,8 @@ variable in a deployment `allowed_host` rule only skips that rule with a warning
 
 `server run` and `server verify` discover `./app.toml` when `--app-config` is omitted. An explicit
 path takes precedence. Without either an explicit file or discovered file, built-in app defaults
-apply and the app name must come from `OBELISK_APP_NAME`. Startup fails when `OBELISK_APP_NAME` and
-`app_name` are both set and differ; unset the stale variable.
+apply and the app name must come from `OBELISK_APP_NAME`. When both are set, `OBELISK_APP_NAME`
+overrides `app_name`.
 
 `--api-url` of the direct API commands (`deployment`, `execution`, `component`, `admin`) no longer
 has the `-a` shorthand, which now always means `--app-config`. Replace `-a <URL>` with

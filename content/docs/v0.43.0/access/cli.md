@@ -134,8 +134,8 @@ Options:
 If neither `--deployment` nor `--deployment-id` is provided, Obelisk uses the Enqueued or Active
 deployment from the database.
 
-The server requires an app name. Every `app.toml` sets `app_name`, and startup fails when
-`OBELISK_APP_NAME` is also set and differs. Without an `app.toml`, the name comes from
+The server requires an app name. Every `app.toml` sets `app_name`, and `OBELISK_APP_NAME`
+overrides it when set. Without an `app.toml`, the name comes from
 `OBELISK_APP_NAME`. The name selects the default SQLite directory,
 `${DATA_DIR}/apps/${APP_NAME}/sqlite`. See
 {{ doc_link(title="App Configuration", path="configuration/app.md#app-name") }}.

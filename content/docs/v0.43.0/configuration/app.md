@@ -22,8 +22,8 @@ relate.
 app_name = "my-app"
 ```
 
-Every `app.toml` must set `app_name`. `OBELISK_APP_NAME`, when also set, must match it. Without an
-`app.toml`, the server takes the name from `OBELISK_APP_NAME`. The name selects the default SQLite
+Every `app.toml` must set `app_name`. `OBELISK_APP_NAME`, when also set, overrides it without
+modifying the file. Without an `app.toml`, the server takes the name from `OBELISK_APP_NAME`. The name selects the default SQLite
 directory. It must be 4-25 characters long and consist of lowercase ASCII letters, digits, and
 interior hyphens or underscores (no leading or trailing hyphen or underscore). Cloud apps are
 stricter: their names are DNS labels of 4-20 characters, so no underscores or double hyphens, and
