@@ -4,8 +4,8 @@ template = "docs.html"
 weight = 2
 +++
 
-Obelisk Cloud hosts each app on its own VM. You manage apps with `obelisk cloud`, and a deployed
-app is served at `myapp.obelisk.works`.
+Obelisk Cloud hosts each app on its own VM. You manage apps with `obelisk cloud`, and a deployed app
+is served at `myapp.obelisk.works`.
 
 ## Deploying an app
 
@@ -43,9 +43,9 @@ The bare hostname answers 404 unless the applied `app.toml` lists `external` in
 `public_http_servers` (see [below](#public-and-private-webhooks)). `cloud app status` and `push`
 print the endpoints the app serves.
 
-Opening the Web UI or internal host in a browser signs in through
-the Obelisk Cloud dashboard with GitHub. Other clients send an API token to the API host or the
-internal host; the Web UI host accepts only the browser session.
+Opening the Web UI or internal host in a browser signs in through the Obelisk Cloud dashboard with
+GitHub. Other clients send an API token to the API host or the internal host; the Web UI host
+accepts only the browser session.
 
 ## Logging in
 
@@ -54,9 +54,8 @@ or you pass `--no-browser`. After you approve the login, the page displays a cod
 terminal to save an account-wide token valid for 90 days. Only paste such a code into a terminal you
 started yourself, and approve a login only if you just ran the command.
 
-CI and agents have no terminal to log in from. Create a token with
-`obelisk cloud token new`, restricted to the apps it needs with `--scope`, and set
-`OBELISK_CLOUD_API_TOKEN`.
+CI and agents have no terminal to log in from. Create a token with `obelisk cloud token new`,
+restricted to the apps it needs with `--scope`, and set `OBELISK_CLOUD_API_TOKEN`.
 
 - `obelisk cloud auth status` shows the saved accounts and whether their tokens still work. An
   account defaults to your username at the API host, for example `alice@cloud.obeli.sk`.
@@ -67,9 +66,8 @@ CI and agents have no terminal to log in from. Create a token with
   default.
 - `obelisk cloud auth logout [ACCOUNT]` revokes the token and forgets the login.
 
-To add another account, switch accounts on GitHub, sign out of
-the Obelisk Cloud dashboard, then run `obelisk cloud auth login` again. Otherwise
-GitHub signs you back in as the same user.
+To add another account, switch accounts on GitHub, sign out of the Obelisk Cloud dashboard, then run
+`obelisk cloud auth login` again. Otherwise GitHub signs you back in as the same user.
 
 Logins are saved unencrypted in `cloud-credentials.toml` in the Obelisk configuration directory,
 `~/.config/obelisk` on Linux. The file is created readable only by you, and the CLI refuses to use
@@ -135,8 +133,8 @@ unsafe methods as well.
 ## Integrations
 
 {{ doc_link(title="`[cloud.integrations]`", path="configuration/app.md#cloud-integrations") }} gives
-an app access to LLM, GitHub, email, and headless browser services the cloud provides, without storing
-credentials in the app.
+an app access to LLM, GitHub, email, and headless browser services the cloud provides, without
+storing credentials in the app.
 
 Obelisk identifies the calling execution to these services with the `Obelisk-Int-Execution-Id`
 header, and they refuse requests without it. WASM and JavaScript activities and webhook endpoints
@@ -177,44 +175,49 @@ await fetch(`${process.env.EMAIL_URL}/emails`, {
 });
 ```
 
-The cloud fixes both addresses: mail comes from `<app_name>@obelisk.works` and goes to the email
-of the account that owns the app. `from` and `to` may be omitted, or set to those same addresses
-with any display name; other addresses, `cc`, `bcc`, templates, `scheduled_at`, batch sending and
-attachments by `path` are refused with a `422`. `subject` is required; `html`, `text`,
-`reply_to`, `attachments` and `headers` are accepted, up to 10 MiB per request. Only custom `X-`
-headers and `In-Reply-To`, `References`, and `Auto-Submitted` are kept, and `tags` are replaced
-with the app's. Each message carries an `X-Obelisk-Execution-Id` header naming the execution
-that sent it.
+The cloud fixes both addresses: mail comes from `<app_name>@obelisk.works` and goes to the email of
+the account that owns the app. `from` and `to` may be omitted, or set to those same addresses with
+any display name; other addresses, `cc`, `bcc`, templates, `scheduled_at`, batch sending and
+attachments by `path` are refused with a `422`. `subject` is required; `html`, `text`, `reply_to`,
+`attachments` and `headers` are accepted, up to 10 MiB per request. Only custom `X-` headers and
+`In-Reply-To`, `References`, and `Auto-Submitted` are kept, and `tags` are replaced with the app's.
+Each message carries an `X-Obelisk-Execution-Id` header naming the execution that sent it.
 
 Retrying is safe: for 24 hours, a send from the same execution to the same recipients returns the
-original response instead of sending again, even if the body changed, so an activity retried
-after a lost response does not duplicate the email. A retry with a changed body gets a `409`
-`invalid_idempotent_request`; `concurrent_idempotent_requests` means the first attempt is still
-in progress, so retry later. To send several messages to the same recipients from one execution,
-give each its own `Idempotency-Key` header. A key also names the send across executions, so a
-webhook can pass its caller's delivery ID to ignore redelivered events. Keys are private to the
-app. Every app on the cloud shares Resend's request rate, so a `429` carries `retry-after`.
+original response instead of sending again, even if the body changed, so an activity retried after a
+lost response does not duplicate the email. A retry with a changed body gets a `409`
+`invalid_idempotent_request`; `concurrent_idempotent_requests` means the first attempt is still in
+progress, so retry later. To send several messages to the same recipients from one execution, give
+each its own `Idempotency-Key` header. A key also names the send across executions, so a webhook can
+pass its caller's delivery ID to ignore redelivered events. Keys are private to the app. Every app
+on the cloud shares Resend's request rate, so a `429` carries `retry-after`.
 
 ## Commands
 
 `obelisk cloud` manages apps hosted by an Obelisk cloud control plane. `cloud auth` manages
 [logins](#logging-in). `cloud token` creates, lists, inspects, and revokes cloud bearer tokens.
-`cloud status` shows the account's plan, this month's usage against each plan allowance, whether
-the account is on hold, and the state of each app. When an allowance is used up, the account is
-held: its apps stop and cannot be started until the month ends or the plan changes, though their
-databases can still be pulled with `cloud app db pull`. `cloud events` lists the account's recent
-events, newest first: allowance warnings, used-up allowances, and holds applied or lifted; `-n,
---limit` sets how many to show (1-50, default 5). Both need an account-wide token.
-`cloud app list` lists the apps you own. The other `cloud app` subcommands are scoped to one app:
+`cloud status` shows the account's plan, this month's usage against each plan allowance, whether the
+account is on hold, and the state of each app. When an allowance is used up, the account is held:
+its apps stop and cannot be started until the month ends or the plan changes, though their databases
+can still be pulled with `cloud app db pull`. `cloud events` lists the account's recent events,
+newest first: allowance warnings, used-up allowances, and holds applied or lifted; `-n, --limit`
+sets how many to show (1-50, default 5). Both need an account-wide token. `cloud app list` lists the
+apps you own. The other `cloud app` subcommands are scoped to one app:
 
 - `new`, `status`, `enable`, `disable`, `delete`: app lifecycle. `new` creates a bare app with only
   `app_name` (from `--app` or `./app.toml`) and fails when the name exists, so it never reuses an
-  existing app, e.g. in CI; configure the new app with `stage` or `push`. `status` shows the app's endpoints, the applied configuration revision, your
-  [drafts](#drafts) with their changes and missing values and, when `-a` or `./app.toml` is
-  readable, whether it matches the default draft. It also shows the health check of a started VM and
-  a scheduled wake-up that keeps failing. An app suspended while idle shows as `running (suspended)`
-  with `API: resumes on request`.
+  existing app, e.g. in CI; configure the new app with `stage` or `push`. `status` shows the app's
+  endpoints, the applied configuration revision, your [drafts](#drafts) with their changes and
+  missing values and, when `-a` or `./app.toml` is readable, whether it matches the default draft.
+  It also shows the health check of a started VM and a scheduled wake-up that keeps failing. An app
+  suspended while idle shows as `running (suspended)` with `API: resumes on request`.
 - `pull` writes the running `app.toml`, the active deployment, and its source files to disk.
+  `--db [DIR]` restores the database after pulling those files. When you omit `DIR`, it uses the
+  app's default local SQLite directory.
+- `db pull` restores the app's database from its replica. It requires a Cloud API token with access
+  to the app and [Litestream](https://litestream.io/install/) 0.5.18 or newer on `PATH`. Use
+  `-o, --output DIR` to choose a directory. The default is `${DATA_DIR}/apps/${APP_NAME}/sqlite`.
+  Use `-f, --force` to overwrite an existing database.
 - `events` lists the app's recent lifecycle and VM events, newest first: completed and failed
   commands, app failures and restores, critical and recovered health checks, restarts of an
   unhealthy VM, and failed wake-ups. `-n, --limit` sets how many to show (1-50, default 5). Routine
@@ -222,9 +225,9 @@ events, newest first: allowance warnings, used-up allowances, and holds applied 
 - `logs` shows the logs of the app's VMs, oldest first, including the platform's own lines about
   starting the VM and health checks. It prints the newest lines, or with `--since` the first lines
   after an RFC 3339 time or a duration ago (`30m`, `2h`); `-n, --limit` sets how many (1-500,
-  default 100). When more may follow, it prints the `--since` value to continue from. Logs are
-  kept for about a week. A failed start is also recorded as a `server.startup.failed` system event,
-  shown by `cloud app admin events list --code server.startup` and in the Web UI.
+  default 100). When more may follow, it prints the `--since` value to continue from. Logs are kept
+  for about a week. A failed start is also recorded as a `server.startup.failed` system event, shown
+  by `cloud app admin events list --code server.startup` and in the Web UI.
 - `stage` puts `app.toml` and any `--env`/`--secret` or filled values into a [draft](#drafts)
   without restarting the VM; it never applies. Like `push`, it first submits the deployment
   (`-d, --deployment <FILE>`, default `deployment.toml`), then stages its ID in the draft along with
@@ -234,21 +237,21 @@ events, newest first: allowance warnings, used-up allowances, and holds applied 
   that does not exist creates it with only `app_name` and an empty deployment, then stages the real
   configuration and deployment, so required values can be filled in later, from the CLI or the
   dashboard, and applying the draft brings up the whole app; it fails before creating the app when
-  there is no deployment to stage. `unstage` discards the draft. `apply` prints what changes and applies the staged draft;
-  the control plane activates the draft's staged deployment, or keeps the active one, while
-  respecting the app's intended running state. It fails when nothing is staged. `apply --reapply`
-  re-applies the applied revision instead, reconciling the VM with the app's intended state without
-  restarting an unchanged VM.
+  there is no deployment to stage. `unstage` discards the draft. `apply` prints what changes and
+  applies the staged draft; the control plane activates the draft's staged deployment, or keeps the
+  active one, while respecting the app's intended running state. It fails when nothing is staged.
+  `apply --reapply` re-applies the applied revision instead, reconciling the VM with the app's
+  intended state without restarting an unchanged VM.
 - `push` publishes the local project: it creates a missing app (and says so) with `app.toml` and the
   values in one request, or stages them into a new `push-<ID>` draft of an existing app. It then
   submits the deployment (`-d`, default `deployment.toml`, or an empty one with
-  `--empty-deployment`), stages it in the same draft, and applies the draft, so a new app boots once. It fails on missing required values unless they are passed with `--env` and
-  `--secret`, `--fill`, or `--fill-non-interactive`; to fill them later, `stage` instead and
-  `apply` once they are set. The draft never touches `default` and is
-  discarded when `push` fails before applying it. When the app name is taken, an interactive `push`
-  offers an alternative and saves it to `app.toml` if the original name came from there;
-  noninteractive and `--json` runs fail with a conflict error. `--description` describes the
-  deployment, as in `deployment submit`.
+  `--empty-deployment`), stages it in the same draft, and applies the draft, so a new app boots
+  once. It fails on missing required values unless they are passed with `--env` and `--secret`,
+  `--fill`, or `--fill-non-interactive`; to fill them later, `stage` instead and `apply` once they
+  are set. The draft never touches `default` and is discarded when `push` fails before applying it.
+  When the app name is taken, an interactive `push` offers an alternative and saves it to `app.toml`
+  if the original name came from there; noninteractive and `--json` runs fail with a conflict error.
+  `--description` describes the deployment, as in `deployment submit`.
 - `cloud app deployment` has no `enqueue`, `apply`, or `verify`. To activate an existing deployment,
   stage it with `cloud app stage --deployment <ID>` and run `cloud app apply`, or use the dashboard.
   The Web UI hides its switch buttons, and the app's API rejects deployment switch requests with the
@@ -276,22 +279,20 @@ including those of other users; `push` stages into its own temporary draft and w
 drafts it will discard. Apply fails while declared required values are missing; values the draft
 sets but `app.toml` does not declare are reported.
 
-`status`, `stage`, and `push` read the app config from `-a, --app-config` or discover
-`./app.toml`. `--app` and `OBELISK_APP_NAME` override the file's `app_name`: the config is used for
-the selected app with its `app_name` replaced, and the file is left unchanged. The file's `app_name`
-then only needs to be valid locally, so a local name such as `my_app` can be pushed with
-`--app my-app`.
+`status`, `stage`, and `push` read the app config from `-a, --app-config` or discover `./app.toml`.
+`--app` and `OBELISK_APP_NAME` override the file's `app_name`: the config is used for the selected
+app with its `app_name` replaced, and the file is left unchanged. The file's `app_name` then only
+needs to be valid locally, so a local name such as `my_app` can be pushed with `--app my-app`.
 
-`cloud token new --name <NAME> -o <FILE>` saves the server-issued token to a private file; it
-does not overwrite an existing file unless `--force` is given. `--scope <APP>` restricts the token
-to apps. The new token expires with the token that created it unless `--expires-at` sets an
-RFC 3339 expiry, which cannot exceed it. `cloud token list` hides revoked tokens unless
-`--show-revoked` is given. Token names are unique per account until revoked. If the
-creation response is lost, revoke the inaccessible token before creating a replacement with the same
-name.
+`cloud token new --name <NAME> -o <FILE>` saves the server-issued token to a private file; it does
+not overwrite an existing file unless `--force` is given. `--scope <APP>` restricts the token to
+apps. The new token expires with the token that created it unless `--expires-at` sets an RFC 3339
+expiry, which cannot exceed it. `cloud token list` hides revoked tokens unless `--show-revoked` is
+given. Token names are unique per account until revoked. If the creation response is lost, revoke
+the inaccessible token before creating a replacement with the same name.
 
 Cloud commands print concise human-readable results to stderr; `--json` prints the control-plane
-response as received, which is unstable and may change independently of the CLI version.
-`--verbose` adds metadata, diagnostics, and each HTTP request with its response status, prefixed with
-the time since the previous step (push steps included). Run `obelisk cloud --help` and
+response as received, which is unstable and may change independently of the CLI version. `--verbose`
+adds metadata, diagnostics, and each HTTP request with its response status, prefixed with the time
+since the previous step (push steps included). Run `obelisk cloud --help` and
 `obelisk cloud app --help` for all options.
