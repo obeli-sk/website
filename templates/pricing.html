@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Pricing – Obelisk Cloud{% endblock %}
+
+{% block meta_description %}
+<meta name="description"
+    content="Obelisk Cloud plans: Free for two apps, Hobby at $10 per month for up to 8 apps, Pro at $30 per month for up to 21 apps. Each app runs on its own VM and suspends when idle." />
+{% endblock meta_description %}
+
+{% block content %}
+{% set plans = section.extra.plans %}
+{% set rows = section.extra.allowances %}
+<div class="container pricing-page">
+    <header class="page-header">
+        <h1>Pricing</h1>
+        <p class="page-lead">Obelisk Cloud runs each app on its own VM. Idle apps suspend and resume on the next request,
+            so you pay for a monthly allowance shared by all your apps, not for each one.</p>
+    </header>
+
+    <div class="plan-grid">
+        {% for plan in plans %}
+        <section class="plan-card">
+            <h2>{{ plan.name }}</h2>
+            <p class="plan-price"><strong>${{ plan.price }}</strong>{% if plan.price > 0 %} per month{% endif %}</p>
+            <p class="plan-lead">{{ plan.lead }}</p>
+            <dl class="plan-allowances">
+                {% for row in rows %}
+                <div>
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ plan[row.key] }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+            <a class="cta-button{% if not loop.last %} cta-secondary{% endif %}" href="https://cloud.obeli.sk">Get started</a>
+        </section>
+        {% endfor %}
+    </div>
+
+    <p class="pricing-enterprise">Need more apps, larger VMs or custom terms? Enterprise plans are priced
+        per customer.</p>
+
+    <section class="pricing-notes">
+        <h2>What the allowances mean</h2>
+        <dl>
+            {% for row in rows %}
+            <div>
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.note }}</dd>
+            </div>
+            {% endfor %}
+        </dl>
+    </section>
+
+    <section class="faq-section" id="faq">
+        <h2 class="section-title">Questions</h2>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>What happens when an allowance runs out?</summary>
+                <div class="faq-answer">
+                    <p>You get a warning as an allowance gets close to its limit. When the email or LLM allowance
+                        runs out, further sends or model calls fail and your apps keep running. When a compute,
+                        storage or transfer allowance runs out, the account is held and its apps stop until the next
+                        month begins or you upgrade. On Free, apps stay stopped until you start them again in the
+                        next month. There are no overage charges. You can still download databases of held apps with
+                        <code>obelisk cloud app db pull</code>.</p>
+                </div>
+            </details>
+            <details class="faq-item">
+                <summary>How do plan changes work?</summary>
+                <div class="faq-answer">
+                    <p>An upgrade takes effect once the payment for the rest of the month goes through. A downgrade
+                        takes effect when the next month begins.</p>
+                </div>
+            </details>
+            <details class="faq-item">
+                <summary>How does suspending idle apps work?</summary>
+                <div class="faq-answer">
+                    <p>An app with no running executions and no recent HTTP requests is suspended. A suspended app
+                        uses no memory or vCPU allowance. The next request resumes it, and scheduled work such as timers
+                        and cron jobs wakes it when due.</p>
+                </div>
+            </details>
+            <details class="faq-item">
+                <summary>Where do I see my usage?</summary>
+                <div class="faq-answer">
+                    <p>The Usage page at <a href="https://cloud.obeli.sk">cloud.obeli.sk</a> and
+                        <code>obelisk cloud status</code> show this month's usage against each allowance.</p>
+                </div>
+            </details>
+            <details class="faq-item">
+                <summary>Can I run Obelisk myself instead?</summary>
+                <div class="faq-answer">
+                    <p>Yes. Obelisk is open source under the AGPL-3.0 and runs as a single binary.
+                        See <a href="{{ get_url(path='@/install/_index.md') }}">Install</a>.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+</div>
+{% endblock content %}
