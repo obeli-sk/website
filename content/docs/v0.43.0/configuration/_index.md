@@ -87,9 +87,9 @@ The webhook servers accept requests without credentials by default, so they star
 `app.toml` lists them in
 {{ doc_link(title="`public_http_servers`", path="configuration/app.md#public-http-servers") }}.
 
-The server does require an app name. Every `app.toml` sets `app_name`; without an `app.toml`, the
-name comes from the `OBELISK_APP_NAME` environment variable. Without an `app.toml`, the default app
-policy grants no secrets, public environment variables, outbound HTTP, or exec activities.
+The server requires an app name. Every `app.toml` sets `app_name`. A non-empty `OBELISK_APP_NAME`
+overrides that name or supplies it when there is no `app.toml`. Without an `app.toml`, the default
+app policy grants no secrets, public environment variables, outbound HTTP, or exec activities.
 
 ## Generating Configuration Files
 

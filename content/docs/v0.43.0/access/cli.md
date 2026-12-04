@@ -119,10 +119,11 @@ Options:
   database
 - `--deployment-id <ID>` - Select an existing deployment from the database, verify it, and activate
   it on startup. Conflicts with `--deployment`, `--empty-deployment`, and `--description`
-- `--empty-deployment` (alias `--empty`) - Start with an empty deployment, ignoring any Enqueued or Active deployment in the
-  database
+- `--empty-deployment` (alias `--empty`) - Start with an empty deployment, ignoring any Enqueued or
+  Active deployment in the database
 - `--description <DESCRIPTION>` - Human-readable description for the deployment of `--deployment` or
-  `--empty-deployment`. For stored content, omitting it keeps the current one and an empty string clears it
+  `--empty-deployment`. For stored content, omitting it keeps the current one and an empty string
+  clears it
 - `--suppress-type-checking-errors` - Do not fail startup when a component's imports/exports fail
   type checking against the current deployment
 - `--dev` - Print the startup API token and allow the `internal` HTTP server without configured
@@ -134,13 +135,15 @@ Options:
 If neither `--deployment` nor `--deployment-id` is provided, Obelisk uses the Enqueued or Active
 deployment from the database.
 
-The server requires an app name. Every `app.toml` sets `app_name`, and startup fails when
-`OBELISK_APP_NAME` is also set and differs. Without an `app.toml`, the name comes from
-`OBELISK_APP_NAME`. The name selects the default SQLite directory,
-`${DATA_DIR}/apps/${APP_NAME}/sqlite`. See
+The server requires an app name. Every `app.toml` sets `app_name`. A non-empty `OBELISK_APP_NAME`
+overrides that name or supplies it when there is no `app.toml`. The name selects the default SQLite
+directory, `${DATA_DIR}/apps/${APP_NAME}/sqlite`. See
 {{ doc_link(title="App Configuration", path="configuration/app.md#app-name") }}.
 
 ### Verifying the Server Configuration
+
+`server verify` resolves the app name the same way as `server run`, including the `OBELISK_APP_NAME`
+override.
 
 Instead of running the server one might wish just to verify the TOML configuration. This includes:
 
@@ -244,7 +247,8 @@ Arguments:
 
 Options:
 
-- `--empty-deployment` (alias `--empty`) - Submit an empty deployment with no components (mutually exclusive with `PATH`)
+- `--empty-deployment` (alias `--empty`) - Submit an empty deployment with no components (mutually
+  exclusive with `PATH`)
 - `--allow-unavailable-runtime-config` - Store a verified deployment while runtime values or app and
   platform approvals are pending; activation still checks strictly
 - `--description <DESCRIPTION>` - Human-readable description. For stored content, omitting it keeps

@@ -15,9 +15,9 @@ against these changes. Apps older than 0.42 must first follow the
 App names must be 4-25 characters of lowercase ASCII letters, digits, and interior hyphens or
 underscores. 0.42 accepted 1-63 characters. Rename any app whose `app_name` (or `OBELISK_APP_NAME`)
 falls outside this range. Apps deployed with `obelisk cloud` must also fit the cloud rule: 4-20
-characters, no underscores or double hyphens, and unique within the cloud environment. The app name selects the default SQLite directory,
-so a renamed app starts with a new database unless `server.toml` sets the database directory
-explicitly.
+characters, no underscores or double hyphens, and unique within the cloud environment. The app name
+selects the default SQLite directory, so a renamed app starts with a new database unless
+`server.toml` sets the database directory explicitly.
 
 Every `app.toml` must now set `app_name`; a file without it fails to parse. `OBELISK_APP_NAME` alone
 names the app only when the server runs without an app config file. Add `app_name` to any `app.toml`
@@ -58,8 +58,8 @@ variable in a deployment `allowed_host` rule only skips that rule with a warning
 
 `server run` and `server verify` discover `./app.toml` when `--app-config` is omitted. An explicit
 path takes precedence. Without either an explicit file or discovered file, built-in app defaults
-apply and the app name must come from `OBELISK_APP_NAME`. Startup fails when `OBELISK_APP_NAME` and
-`app_name` are both set and differ; unset the stale variable.
+apply and the app name must come from `OBELISK_APP_NAME`. With an app config, a non-empty
+`OBELISK_APP_NAME` overrides `app_name`.
 
 `--api-url` of the direct API commands (`deployment`, `execution`, `component`, `admin`) no longer
 has the `-a` shorthand, which now always means `--app-config`. Replace `-a <URL>` with
@@ -192,10 +192,10 @@ and should end with `$` to allow exactly one endpoint; without it, any continuat
 matches. An entry cannot mix the two forms. See
 {{ doc_link(title="URL prefix rules", path="configuration/deployment.md#url-prefix-rules") }}.
 
-Outbound requests may not set any `Obelisk-Int-*` header: the prefix is reserved for headers
-Obelisk sends to integration origins, such as `Obelisk-Int-Execution-Id`. Such a request is denied
-with an `outbound_http.denied` system event whose `rejected_by` is `reserved_header`. Rename custom
-headers that use the prefix.
+Outbound requests may not set any `Obelisk-Int-*` header: the prefix is reserved for headers Obelisk
+sends to integration origins, such as `Obelisk-Int-Execution-Id`. Such a request is denied with an
+`outbound_http.denied` system event whose `rejected_by` is `reserved_header`. Rename custom headers
+that use the prefix.
 
 ## Name webhook HTTP servers explicitly
 
@@ -473,14 +473,15 @@ Scripts written against earlier 0.43 release candidates must be updated:
   `https://cloud.obeli.sk/api`.
 - `cloud token new` requires `-o` / `--output` (`--token-file` is accepted as an alias) and saves
   the server-issued token to that private file; `--force` replaces an existing file. Without
-  `--expires-at` the new token inherits the expiry of the token that created it. Token names are unique per account until revoked; after a lost creation response, revoke the
-  inaccessible token before creating a replacement.
+  `--expires-at` the new token inherits the expiry of the token that created it. Token names are
+  unique per account until revoked; after a lost creation response, revoke the inaccessible token
+  before creating a replacement.
 - `cloud app env set` and `secrets set` accept names starting with `OBELISK_`.
 - Cloud app names are limited to 4-20 characters without double hyphens and are unique within each
   cloud environment. An interactive `cloud app push` offers an alternative for a taken name.
 - `cloud app new` only creates a bare app with `app_name` (from `--app` or `./app.toml`) and fails
-  when the name exists. It no longer takes a positional name, `-a`, or values; configure the app with
-  `cloud app stage` or `push`, which also create a missing app.
+  when the name exists. It no longer takes a positional name, `-a`, or values; configure the app
+  with `cloud app stage` or `push`, which also create a missing app.
 - `cloud apps list` is now `cloud app list`. `--app` follows the `cloud app` subcommand, as in
   `cloud app status --app <NAME>`; `cloud app --app <NAME> status` is rejected.
 - `cloud app get` and `cloud app endpoint` are removed. `cloud app status` shows the app and the

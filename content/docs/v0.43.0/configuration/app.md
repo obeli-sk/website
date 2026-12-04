@@ -22,16 +22,16 @@ relate.
 app_name = "my-app"
 ```
 
-Every `app.toml` must set `app_name`. `OBELISK_APP_NAME`, when also set, must match it. Without an
-`app.toml`, the server takes the name from `OBELISK_APP_NAME`. The name selects the default SQLite
-directory. It must be 4-25 characters long and consist of lowercase ASCII letters, digits, and
-interior hyphens or underscores (no leading or trailing hyphen or underscore). Cloud apps are
-stricter: their names are DNS labels of 4-20 characters, so no underscores or double hyphens, and
-are unique within each cloud environment.
+Every `app.toml` must set `app_name`. A non-empty `OBELISK_APP_NAME` overrides that name without
+modifying the file or supplies it when there is no `app.toml`. The effective app name selects the
+default SQLite directory. It must be 4-25 characters long and consist of lowercase ASCII letters,
+digits, and interior hyphens or underscores (no leading or trailing hyphen or underscore). Cloud
+apps are stricter: their names are DNS labels of 4-20 characters, so no underscores or double
+hyphens, and are unique within each cloud environment.
 
 A template meant to be copied can use an underscore, e.g. `app_name = "demo_agent"`: it runs and
-verifies locally, while `obelisk cloud app push` refuses the name until the user picks their own,
-in `app.toml` or with `--app`.
+verifies locally, while `obelisk cloud app push` refuses the name until the user picks their own, in
+`app.toml` or with `--app`.
 
 ## Public HTTP Servers
 
@@ -187,11 +187,11 @@ methods = ["GET", "POST"]
 ```
 
 During a cloud deployment the bound value overrides any uploaded or local value, and
-`cloud app push` and `apply` do not ask for it. Obelisk reads only `env`: integration names,
-`type`, and any other keys are validated by the target cloud. Each `env` must name an
-environment-backed `[public_env]` entry (not an internal one and not a secret), and two integrations
-cannot supply the same variable. Local runs do not receive the value: a required entry must be set
-explicitly, otherwise startup and `server verify` fail with an error naming the integration.
+`cloud app push` and `apply` do not ask for it. Obelisk reads only `env`: integration names, `type`,
+and any other keys are validated by the target cloud. Each `env` must name an environment-backed
+`[public_env]` entry (not an internal one and not a secret), and two integrations cannot supply the
+same variable. Local runs do not receive the value: a required entry must be set explicitly,
+otherwise startup and `server verify` fail with an error naming the integration.
 
 ## App Outbound HTTP Policy
 
