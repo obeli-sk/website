@@ -130,14 +130,14 @@ always identify Lightpanda.
 
 The browser service answers at `BROWSER_URL`:
 
-| Route                                                      | Purpose                                                               |
-| ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET /v1/sessions`                                         | Open sessions, oldest first, with the execution that started each one |
-| `POST /v1/sessions` `{"ttl_s"?, "user_agent"?, "target"?}` | Starts a session; returns 201 with `{"id", "expires_at"}`             |
-| `POST /v1/sessions/{id}/steps` `{"steps": [...]}`          | Runs up to 100 steps in order, stopping at the first error            |
-| `GET /v1/sessions/{id}`                                    | Expiry, current URL and title, or `"busy": true` while a batch runs   |
-| `GET /v1/sessions/{id}/log?after={seq}`                    | What the session did, see [Session log](#session-log)                 |
-| `DELETE /v1/sessions/{id}`                                 | Ends the session and frees its slot                                   |
+| Route                                                      | Purpose                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /v1/sessions`                                         | Open sessions across the app, oldest first, with the execution that started each one |
+| `POST /v1/sessions` `{"ttl_s"?, "user_agent"?, "target"?}` | Starts a session; returns 201 with `{"id", "expires_at"}`                            |
+| `POST /v1/sessions/{id}/steps` `{"steps": [...]}`          | Runs up to 100 steps in order, stopping at the first error                           |
+| `GET /v1/sessions/{id}`                                    | Expiry, current URL and title, or `"busy": true` while a batch runs                  |
+| `GET /v1/sessions/{id}/log?after={seq}`                    | What the session did, see [Session log](#session-log)                                |
+| `DELETE /v1/sessions/{id}`                                 | Ends the session and frees its slot                                                  |
 
 Obelisk adds the calling execution's ID to every request to `BROWSER_URL` in the
 `Obelisk-Int-Execution-Id` header, and the service answers 400 without it. Only WASM and JavaScript
@@ -153,12 +153,21 @@ left open instead of waiting for their TTL.
 `target: "debug"` opens a [debug session](#debug-sessions). Starting a session answers 429 when
 `max_sessions` are open.
 
-Session IDs are unguessable, and any component of the app can use any of its sessions, so a workflow
-can open a session in one activity and drive it from the next. A session lives outside the execution
-log: it ends at its TTL, on `DELETE`, or when the VM restarts. An ended session answers 410 with
-`end_reason` and `ended_at`; the reasons are `ttl`, `deleted`, `oom`, `memory_pressure`, `crashed`,
-and `reconfigured`. A workflow should treat 404 and 410 as a signal to start a new session. While a
-batch runs, another batch for the same session answers 409.
+### Session ownership
+
+Each session belongs to the root execution that created it. Only that root and its descendants can
+run steps, read status, or read the session log. A workflow can open a session in one activity and
+drive it from later activities in the same execution tree. Calls from a different root to those
+endpoints return 404, even with a valid session ID. This also applies to retained logs.
+
+Listing and deletion work across roots. The session list exposes metadata, including the creating
+execution ID, so a cleanup execution can find and delete a session left open by another run.
+
+A session lives outside the execution log and ends at its TTL, on `DELETE`, or when the VM restarts.
+An ended session returns 410 to its owning execution tree with `end_reason` and `ended_at`. Reasons
+include `ttl`, `deleted`, `oom`, `memory_pressure`, `crashed`, and `reconfigured`. A workflow should
+treat 404 and 410 as a signal to start a new session. While a batch runs, another batch for the same
+session returns 409.
 
 ### Steps
 
@@ -231,10 +240,10 @@ session, the session log and system events included, as typed and in its percent
 HTML-escaped, and JSON-escaped forms. Other encodings, and values the page derives from it, are not
 redacted, so read back only what the workflow needs.
 
-The browser holds the plaintext, so the browser `allowed_host` entries are what keep a credential on
-its site. Any component that can reach `BROWSER_URL` can fill the secret into any field of any
-allowed page, and `evaluate` can read cookies and form values and send them to any allowed host.
-Keep the entries tight, and use `methods` and `request_url_regex` to limit where forms can post.
+The browser holds the plaintext. Within its execution tree, a component with access to the secret
+can fill it into any field on an allowed page, and `evaluate` can read cookies and form values and
+send them to an allowed host. Keep the entries tight, and use `methods` and `request_url_regex` to
+limit where forms can post.
 
 ### Limitations
 
@@ -344,9 +353,10 @@ connection, each batch, and the session's end:
 - An ended session's log has `"state": "ended"`, `end_reason`, and `ended_at`, and stays readable
   for 15 minutes; after that only the end reason remains.
 
-`BROWSER_URL` is reachable only inside the VM, so read the log through a component: an activity you
-submit with `obelisk cloud app execution submit`, or an `internal` webhook that returns it. Reading
-the log does not affect the session, so it is safe while a workflow drives the session.
+Read the log from an activity in the same root execution as the session. A standalone activity
+submission or a separate webhook execution has a different root and receives 404. Reading the log
+does not interrupt a running batch. Use [system events](#system-events) to investigate request
+denials from outside the execution tree.
 
 ## Debug sessions
 
@@ -371,22 +381,24 @@ also serves on `internal` needs a second entry with the same component. `DEBUG_B
 components the server's URL, for example the page a workflow passes to `goto`; on a local run it is
 your own listener. Then start the session with `{"target": "debug"}`.
 
-- A debug session can load only the `debug` server, and only what its `allowed_host` entries allow.
-  Pages served there cannot load CDN assets, so a debug UI must serve its own.
+- The host-side proxy allows debug requests only to the `debug` server and checks each request's
+  method and path against its `allowed_host` entries. It rejects CONNECT and protocol upgrades. A
+  debug UI must serve its own assets.
 - A normal session never reaches the `debug` server, even with an entry for it, because a
   third-party page in the same session could call the unauthenticated server.
 - An entry with `${DEBUG_BASE_URL}` requires `debug` in `public_http_servers`. An entry that spells
-  out the debug server's address is refused, because the address is the host's choice.
-  Starting a session answers 400 when no entry exists for its target.
+  out the debug server's address is refused, because the address is the host's choice. Starting a
+  session answers 400 when no entry exists for its target.
 - The `debug` server is never reachable from outside the VM, but components with an outbound HTTP
   entry for it can call it.
 
-## Running locally
+## Running locally with obelisknet-local
 
 [obelisknet-local](https://github.com/obeli-sk/obelisknet-local) runs the cloud's browser service
 next to a local `obelisk server run`, so an app that uses the integration runs unchanged. It is the
-same service with the same Lightpanda release, so steps, request interception, session logs, and
-denial system events behave as in the cloud. It runs on x86_64 Linux and installs with Nix:
+same service with the same Lightpanda release, so session ownership, steps, logs, and denial system
+events behave as in the cloud. It runs on x86_64 Linux with unprivileged user namespaces. Nix
+supplies Bubblewrap and Lightpanda:
 
 ```sh
 export OBELISK_API_TOKEN=$(obelisk generate token)   # The same value for the server and the CLI.
@@ -415,16 +427,14 @@ listening_addr = "127.0.0.1:9092"
 obelisk server run --server-config server.toml --app-config app.toml --deployment deployment.toml
 ```
 
-The service listens on the same address as in the cloud, so `BROWSER_URL` and the `outbound_http`
-entries for it need no changes. Locally the browser has fewer safeguards:
-
-- Lightpanda runs as your user, without the sandbox, egress proxy, or firewall. Only request
-  interception enforces `allowed_host`, and nothing stops a page that bypasses it from reaching
-  loopback or private addresses.
-- Session memory is checked by resident size instead of a cgroup limit, and sessions are not fitted
-  into `cloud.memory`.
+The service listens on the same address as in the cloud, so `BROWSER_URL` and its `outbound_http`
+entries also work locally. Rootless Bubblewrap starts Lightpanda with a clean environment and
+private mount, process, and network namespaces. Each session has a private socket directory and its
+own egress proxy. Normal sessions reach only allowed public destinations, and debug sessions use the
+same host-side HTTP checks as the cloud. The local launcher enforces its session memory limit by
+checking Lightpanda's resident size. Cloud sessions use cgroups and the `cloud.memory` budget.
 
 The [demo-browser](https://github.com/obeli-sk/demo-browser) app is a complete example: workflows
 that drive a task-list page served by its own webhook on the `debug` server, with `just serve` for
 Obelisk and the browser service together, a supervisor that closes the session, and recipes that
-step through a session and read its log.
+step through a session and list open sessions.
