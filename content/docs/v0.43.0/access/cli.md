@@ -21,6 +21,7 @@ weight = 1
 | [`obelisk deployment active`](#showing-the-active-deployment-id)                            | Print the ID of the active deployment                             |
 | [`obelisk deployment show`](#showing-a-deployment)                                          | Print a stored `deployment.toml` or one of its source files       |
 | [`obelisk deployment pull`](#retrieving-a-deployment)                                       | Download a deployment to disk so it can be resubmitted            |
+| [`obelisk deployment digest`](#printing-a-deployment-digest)                                | Print the content digest of a deployment                          |
 | [`obelisk execution submit`](#submitting-an-execution)                                      | Start a function execution                                        |
 | [`obelisk execution list`](#listing-executions)                                             | List executions with filters                                      |
 | [`obelisk execution status`](#getting-the-current-execution-state)                          | Print or follow the state of an execution                         |
@@ -118,7 +119,9 @@ Options:
   inserted and activated on startup, overriding any existing Enqueued or Active deployment in the
   database
 - `--deployment-id <ID>` - Select an existing deployment from the database, verify it, and activate
-  it on startup. Conflicts with `--deployment`, `--empty-deployment`, and `--description`
+  it on startup. With `--empty-deployment`, the empty deployment is stored under this ID unless it
+  exists already; an existing deployment with this ID must be empty. Conflicts with `--deployment`
+  and `--description`
 - `--empty-deployment` (alias `--empty`) - Start with an empty deployment, ignoring any Enqueued or
   Active deployment in the database
 - `--description <DESCRIPTION>` - Human-readable description for the deployment of `--deployment` or
@@ -173,6 +176,8 @@ Options:
   checking declarations and permissions. Variables interpolated into `app.toml` outbound HTTP rules
   must still be set
 - `--suppress-type-checking-errors` - Do not fail on component import/export type errors
+- `--dev` - Allow the `internal` HTTP server without configured credentials, matching
+  `server run --dev`
 - `--skip-db` - Skip opening the database and validating its schema; requires `--deployment`
 - `--fix` - Apply all app repairs, including exec approvals and secret exposure grants; does not
   change server permissions
@@ -226,7 +231,6 @@ Options:
 - `--suppress-type-checking-errors` - Do not fail on component import/export type errors
 - `--clean-cache` - Delete both the codegen and OCI image caches before verifying
 - `--clean-codegen-cache` - Delete only the codegen cache before verifying
-- `--api-token <TOKEN>` - API token; defaults to `OBELISK_API_TOKEN`
 
 App/server configuration, runtime availability, and repair flags belong to `server verify`. Authored
 manifests reject generated `content_digest` and `component_files` fields.
@@ -243,7 +247,7 @@ obelisk deployment submit [OPTIONS] [PATH]
 
 Arguments:
 
-- `[PATH]` - Path to the deployment TOML file
+- `[PATH]` - Path to the deployment TOML file (default: `deployment.toml`)
 
 Options:
 
@@ -253,7 +257,10 @@ Options:
   platform approvals are pending; activation still checks strictly
 - `--description <DESCRIPTION>` - Human-readable description. For stored content, omitting it keeps
   the current one and an empty string clears it
-- `--deployment-id <ID>` - Optional client-supplied deployment ID for idempotent submission
+- `--deployment-id <ID>` - Optional client-supplied deployment ID for idempotent submission. An
+  existing deployment with this ID and the same content digest is only refreshed; a digest mismatch
+  is an error
+- `--json` - Print the deployment ID as a JSON string
 
 ### Enqueueing a deployment
 
@@ -265,7 +272,8 @@ obelisk deployment enqueue [OPTIONS] [PATH|ID]
 
 Arguments:
 
-- `[PATH|ID]` - Path to a deployment TOML file, or an existing deployment ID
+- `[PATH|ID]` - Path to a deployment TOML file, or an existing deployment ID (default:
+  `deployment.toml`)
 
 Options:
 
@@ -276,6 +284,7 @@ Options:
   the current one and an empty string clears it
 - `--deployment-id <ID>` - Optional client-supplied deployment ID for idempotent submission when
   submitting a file or empty deployment
+- `--json` - Print the deployment ID as a JSON string
 
 ### Applying a deployment
 
@@ -288,7 +297,8 @@ obelisk deployment apply [OPTIONS] [PATH|ID]
 
 Arguments:
 
-- `[PATH|ID]` - Path to a deployment TOML file, or an existing deployment ID
+- `[PATH|ID]` - Path to a deployment TOML file, or an existing deployment ID (default:
+  `deployment.toml`)
 
 Options:
 
@@ -297,12 +307,17 @@ Options:
   the current one and an empty string clears it
 - `--deployment-id <ID>` - Optional client-supplied deployment ID for idempotent submission when
   submitting a file or empty deployment
+- `--json` - Print the deployment ID as a JSON string
 
 ### Listing deployments
 
 ```sh
 obelisk deployment list [OPTIONS]
 ```
+
+Options:
+
+- `--json` - Output as JSON instead of human-readable text
 
 ### Showing the active deployment ID
 
@@ -354,6 +369,24 @@ Options:
 - `--include-generated-metadata` - Keep generated content digests and JavaScript module metadata in
   `deployment.toml`, retaining the stored server view
 
+### Printing a deployment digest
+
+Print the content digest of a deployment TOML file or of a stored deployment. Equal digests mean
+equal content, so tooling can skip resubmitting the active deployment.
+
+```sh
+obelisk deployment digest [OPTIONS] [PATH|ID]
+```
+
+Arguments:
+
+- `[PATH|ID]` - Path to a deployment TOML file, or an existing deployment ID (default:
+  `deployment.toml`)
+
+Options:
+
+- `--json` - Print the digest as a JSON string
+
 ## Obelisk Execution
 
 ### Submitting an execution
@@ -380,10 +413,11 @@ Options:
   (useful for idempotency — see `obelisk generate execution-id`)
 - `-f, --follow` - Follow the status stream until the execution finishes
 - `--follow-logs` - Stream execution logs until completion, then print the result
+- `--show-derived` - Include logs from child (derived) executions; requires `--follow-logs`
 - `--no-reconnect` - Do not attempt to reconnect on connection error while following
 - `--paused` - Create the execution in paused state so it won't run until explicitly unpaused or
   advanced
-- `-j, --json` - Output events as JSON in Web API format instead of human-readable text
+- `-j, --json` - Output Web API JSON, using NDJSON when following
 
 ### Listing executions
 
@@ -437,7 +471,7 @@ Options:
 
 - `-f, --follow` - Follow the status stream until the execution finishes
 - `--no-reconnect` - Do not attempt to reconnect on connection error while following
-- `-j, --json` - Output as JSON instead of human-readable text
+- `-j, --json` - Output JSON, using NDJSON when following
 
 ### Getting the final result
 
@@ -453,7 +487,7 @@ Options:
 
 - `-f, --follow` - Follow until the execution finishes and the final result is available
 - `--no-reconnect` - Do not attempt to reconnect on connection error while following
-- `-j, --json` - Output as JSON instead of human-readable text
+- `-j, --json` - Output JSON, using NDJSON when following
 
 ### Fetching logs
 
@@ -476,7 +510,7 @@ Options:
 - `--after <TIMESTAMP>` - Only show entries created after this timestamp (RFC3339)
 - `--follow` - Poll for new log entries until the execution finishes
 - `--limit <LIMIT>` - Number of log entries to return per request (default: `20`, max: `200`)
-- `-j, --json` - Output as JSON instead of human-readable text
+- `-j, --json` - Output one JSON log record per line (NDJSON)
 
 ### Showing execution events
 
@@ -549,6 +583,10 @@ Arguments:
 - `<ID>` - Execution ID of an activity or cancellable workflow (`E_01...`) or a delay request
   (`Delay_01...`)
 
+Options:
+
+- `--json` - Output the outcome as JSON
+
 Workflow cancellation is accepted only for workflows whose exported function name ends in
 `-cancellable`. This lets an operator release a workflow that is stuck on a long-lived stub, blocked
 on a child, or unable to replay after a failed upgrade. Obelisk does not run the cancelled workflow
@@ -581,6 +619,10 @@ Arguments:
 
 - `<ID>` - Execution ID (`E_01...`) or delay ID (`Delay_01...`) to pause
 
+Options:
+
+- `--json` - Output the outcome as JSON
+
 ### Resuming a paused execution or delay
 
 ```sh
@@ -590,6 +632,10 @@ obelisk execution unpause [OPTIONS] <ID>
 Arguments:
 
 - `<ID>` - Execution ID (`E_01...`) or delay ID (`Delay_01...`) to unpause
+
+Options:
+
+- `--json` - Output the outcome as JSON
 
 ### Replaying an execution
 
@@ -615,6 +661,10 @@ Replay a workflow and persist its call-site backtraces:
 ```sh
 obelisk execution persist-backtraces [OPTIONS] <EXECUTION_ID>
 ```
+
+Arguments:
+
+- `<EXECUTION_ID>` - Execution ID whose backtraces should be persisted
 
 ### Advancing a paused execution
 
@@ -660,6 +710,7 @@ Arguments:
 Options:
 
 - `--skip-determinism-check` - Skip the determinism check during upgrade
+- `--json` - Output the outcome as JSON
 
 ## Obelisk Admin
 
@@ -683,6 +734,8 @@ obelisk admin deployments retain --count 20 --dry-run
 obelisk admin events retain --max-age 30d
 ```
 
+`events list --level` takes `debug`, `info`, `warning`, or `error`.
+
 Delete explicit execution trees or inactive deployments with `admin executions delete` and
 `admin deployments delete`. Non-terminal execution trees require `--force`; an execution root that
 belongs to the active deployment cannot be force-deleted. Active cron trackers are never deleted and
@@ -701,6 +754,7 @@ Options:
 
 - `-i, --imports` - Show component imports
 - `-e, --extensions` - Show auto-generated export extensions
+- `--json` - Output as JSON instead of human-readable text
 
 ### Listing and printing component sources
 
@@ -732,7 +786,12 @@ Arguments:
 
 - `<COMPONENT_NAME>` - Component name as it appears in the deployment TOML
 - `<OCI>` - OCI reference with `oci://` prefix, e.g. `oci://docker.io/repo/image:tag`
-- `--deployment <FILE>` - Path to the input deployment TOML file _(required)_
+- `-d, --deployment <FILE>` - Path to the input deployment TOML file _(required)_
+
+Options:
+
+- `--backtrace-sources` - Store the WASM component's `backtrace.sources` in the image. Deployments
+  pulling it use them for frame keys they do not map themselves
 
 On success the pushed reference with its manifest digest, e.g.
 `oci://docker.io/repo/image:tag@sha256:...`, is printed to stdout.
@@ -750,7 +809,7 @@ Arguments:
 
 - `<LOCATION>` - OCI reference with `oci://` prefix, e.g. `oci://docker.io/repo/image:tag`
 - `<COMPONENT_NAME>` - Component name in the target deployment TOML
-- `--deployment <FILE>` - Path to the target deployment TOML file _(required)_
+- `-d, --deployment <FILE>` - Path to the target deployment TOML file _(required)_
 
 Options:
 
@@ -810,7 +869,7 @@ obelisk generate wit-deps [OPTIONS] --deployment <DEPLOYMENT> <OUTPUT_DIRECTORY>
 Arguments:
 
 - `<OUTPUT_DIRECTORY>` - Directory where folders and WIT files will be written
-- `--deployment <FILE>` - Path to the deployment TOML file _(required)_
+- `-d, --deployment <FILE>` - Path to the deployment TOML file _(required)_
 
 Options:
 
@@ -825,8 +884,15 @@ Options:
 Create a JavaScript starter app:
 
 ```sh
-obelisk generate new [NAME]
+obelisk generate new [OPTIONS] [NAME]
 ```
+
+Options:
+
+- `--template <TEMPLATE>` - Starter to create (default: `url-health-dashboard`):
+  - `url-health-dashboard` - Cron-driven site health probe with a dashboard of uptime and latency
+    history
+  - `minimal` - One webhook calling one workflow calling one HTTP activity
 
 With `NAME`, Obelisk creates a new directory of that name. Without `NAME`, it writes into the
 current directory. The directory name becomes the app name; if it is not a valid app name, Obelisk
@@ -987,12 +1053,12 @@ Options:
 Print a prompt context for authoring an Obelisk application with a coding agent:
 
 ```sh
-obelisk generate prompt <DESCRIPTION>
+obelisk generate prompt <DESCRIPTION>...
 ```
 
 Arguments:
 
-- `<DESCRIPTION>` - Description of the application to build
+- `<DESCRIPTION>...` - Description of the application to build; several words need no quoting
 
 #### Example
 
