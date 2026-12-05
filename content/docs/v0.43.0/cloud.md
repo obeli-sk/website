@@ -55,7 +55,8 @@ terminal to save an account-wide token valid for 90 days. Only paste such a code
 started yourself, and approve a login only if you just ran the command.
 
 CI and agents have no terminal to log in from. Create a token with `obelisk cloud token new`,
-restricted to the apps it needs with `--scope`, and set `OBELISK_CLOUD_API_TOKEN`.
+restricted to the apps it needs with `--scope` and to what it may do with `--access`, and set
+`OBELISK_CLOUD_API_TOKEN`.
 
 - `obelisk cloud auth status` shows the saved accounts and whether their tokens still work. An
   account defaults to your username at the API host, for example `alice@cloud.obeli.sk`.
@@ -286,7 +287,15 @@ needs to be valid locally, so a local name such as `my_app` can be pushed with `
 
 `cloud token new --name <NAME> -o <FILE>` saves the server-issued token to a private file; it does
 not overwrite an existing file unless `--force` is given. `--scope <APP>` restricts the token to
-apps. The new token expires with the token that created it unless `--expires-at` sets an RFC 3339
+apps. `--access read|write|full` (default `full`) sets what it may do on those apps: `read`
+inspects apps, deployments, executions and drafts; `write` also stages drafts, uploads deployments
+and runs executions, but cannot apply, change secrets, enable, disable or delete history; `full`
+can do all of that. `--allow` grants account permissions, comma separated: `create-apps`,
+`delete-apps`, `manage-tokens`, `llm-settings` and `account-read`. An account-wide token gets all
+of them unless `--allow` is given; a token restricted with `--scope` gets none. A token can only
+create tokens within its own apps, access and permissions, and needs `manage-tokens` to do so. An app
+created by a `--scope` token is added to its scope. An agent that proposes changes for review needs
+`--access write --allow create-apps`; you then apply its drafts yourself. The new token expires with the token that created it unless `--expires-at` sets an RFC 3339
 expiry, which cannot exceed it. `cloud token list` hides revoked tokens unless `--show-revoked` is
 given. Token names are unique per account until revoked. If the creation response is lost, revoke
 the inaccessible token before creating a replacement with the same name.
