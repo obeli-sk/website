@@ -50,7 +50,7 @@ weight = 1
 | [`obelisk generate split-config`](#splitting-a-0-41-server-configuration)                   | Move app policy out of a 0.41 `server.toml` into `app.toml`       |
 | [`obelisk generate deployment`](#generating-deployment-configuration)                       | Write a commented `deployment.toml` reference                     |
 | [`obelisk generate secret-config-digest`](#generating-secret-exposure-digests)              | Compute reviewed digests for exec activities and exposed secrets  |
-| [`obelisk generate app-name`](#generating-an-app-name)                                      | Print a random app name and set it in the app config              |
+| [`obelisk generate app-name`](#generating-an-app-name)                                      | Print a random app name, optionally setting it in the app config  |
 | [`obelisk generate deployment-id`](#generating-a-deployment-id)                             | Print a new deployment ID                                         |
 | [`obelisk generate execution-id`](#generating-an-execution-id)                              | Print a new execution ID                                          |
 | [`obelisk generate token`](#generating-an-api-token)                                        | Print a random API token                                          |
@@ -931,7 +931,7 @@ Options:
 
 ### Generating an app name
 
-Print a random app name and set `app_name` in the app config:
+Print a random app name:
 
 ```sh
 obelisk generate app-name [OPTIONS]
@@ -939,8 +939,7 @@ obelisk generate app-name [OPTIONS]
 
 Options:
 
-- `-a, --app-config <FILE>` - App config to update (default: `./app.toml` if present)
-- `--print-only` - Only print the name, leaving any app config untouched
+- `--update-app-config [<PATH>]` - Also set `app_name` in this app config (default: `./app.toml`)
 
 ### Generating a deployment ID
 
